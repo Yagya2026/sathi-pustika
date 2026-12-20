@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>साथी पुस्तिका: तपाईंको काम, तपाईंको अधिकार</title>
+<meta name="description" content="साउदी अरबमा काम गर्ने नेपालीका लागि: तलब नपाए, इकामा सकिए के गर्ने? Qiwa र Absher कसरी चलाउने?">
+<!-- Facebook preview. If your GitHub Pages address is different, change the two URLs below. -->
+<meta property="og:type" content="book">
+<meta property="og:title" content="साथी पुस्तिका: तपाईंको काम, तपाईंको अधिकार">
+<meta property="og:description" content="तलब नपाए, इकामा सकिए के गर्ने? Qiwa र Absher कसरी चलाउने? पाना पल्टाएर पढ्नुहोस्।">
+<meta property="og:url" content="https://yagya2026.github.io/sathi-pustika/">
+<meta property="og:image" content="https://yagya2026.github.io/sathi-pustika/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Mukta',sans-serif;background:radial-gradient(circle at 50% 30%,#2a4aa3,#0f1f4d 70%);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+header{padding:10px 16px 4px;text-align:center}
+header h1{font-size:20px;font-weight:800;line-height:1.2}
+header p{font-size:14px;opacity:.8}
+#stage{flex:1;width:100%;display:flex;align-items:center;justify-content:center;padding:6px 8px;min-height:0}
+#book{margin:0 auto}
+.page{background:#fbf7f2}
+.page img{width:100%;height:100%;display:block;object-fit:contain;user-select:none;-webkit-user-drag:none}
+nav{display:flex;gap:10px;align-items:center;padding:8px 10px 14px;flex-wrap:wrap;justify-content:center}
+button,a.btn{font-family:inherit;font-size:16px;font-weight:800;border:0;border-radius:999px;padding:8px 18px;cursor:pointer;text-decoration:none;color:#1b2540;background:#fff}
+button:disabled{opacity:.4;cursor:default}
+a.btn.red{background:#b3122e;color:#fff}
+#count{min-width:70px;text-align:center;font-size:16px}
+.hint{font-size:13px;opacity:.7;text-align:center;padding-bottom:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>साथी पुस्तिका 🇳🇵</h1>
+  <p>पानामा थिच्नुहोस् वा तान्नुहोस्, पाना पल्टिन्छ</p>
+</header>
+<div id="stage"><div id="book"></div></div>
+<nav>
+  <button id="prev" aria-label="अघिल्लो पाना">‹ अघि</button>
+  <span id="count">१ / १६</span>
+  <button id="next" aria-label="अर्को पाना">पछि ›</button>
+  <a class="btn red" href="sathi-pustika.pdf" download>⬇ PDF</a>
+</nav>
+<div class="hint">नियम बदलिन सक्छ। मद्दत: 19911 · दूतावास, रियाद श्रम हटलाइन 0559389600 · महावाणिज्य दूतावास, जेद्दा 0531254099</div>
+
+<script src="page-flip.browser.js"></script>
+<script>
+const TOTAL = 16;
+const NE = n => String(n).replace(/\d/g, d => '०१२३४५६७८९'[d]);
+const book = document.getElementById('book');
+for (let i = 1; i <= TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'page';
+  if (i === 1 || i === TOTAL) d.dataset.density = 'hard';
+  const img = document.createElement('img');
+  img.src = 'pages/' + String(i).padStart(2, '0') + '.jpg';
+  img.alt = 'पाना ' + NE(i);
+  img.loading = i <= 3 ? 'eager' : 'lazy';
+  d.appendChild(img);
+  book.appendChild(d);
+}
+
+// Page size: pages are 1080 x 1530 (A5 shape)
+function dims() {
+  const h = Math.max(300, window.innerHeight - 170);
+  const twoUp = window.innerWidth > 820;
+  let w = h * 1080 / 1530;
+  const maxW = (window.innerWidth - 24) / (twoUp ? 2 : 1);
+  if (w > maxW) w = maxW;
+  return { w: Math.round(w), h: Math.round(w * 1530 / 1080) };
+}
+const { w, h } = dims();
+const pf = new St.PageFlip(book, {
+  width: w, height: h,
+  size: 'fixed',
+  showCover: true,
+  usePortrait: true,
+  mobileScrollSupport: false,
+  maxShadowOpacity: 0.5,
+  flippingTime: 700
+});
+pf.loadFromHTML(document.querySelectorAll('.page'));
+
+const prev = document.getElementById('prev'), next = document.getElementById('next'), count = document.getElementById('count');
+function update() {
+  const i = pf.getCurrentPageIndex();
+  count.textContent = NE(i + 1) + ' / ' + NE(TOTAL);
+  prev.disabled = i === 0;
+  next.disabled = i >= TOTAL - 1;
+}
+pf.on('flip', update);
+pf.on('changeOrientation', update);
+prev.onclick = () => pf.flipPrev();
+next.onclick = () => pf.flipNext();
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') pf.flipNext();
+  if (e.key === 'ArrowLeft') pf.flipPrev();
+});
+let t, lastW = window.innerWidth;
+window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - lastW) < 60) return; clearTimeout(t); t = setTimeout(() => location.reload(), 400); });
+update();
+</script>
+</body>
+</html>
